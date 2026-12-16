@@ -1,0 +1,61 @@
+[project]
+name = "trino-on-iceberg"
+version = "0.1.0"
+description = "Three engines on one set of Iceberg tables: PySpark on Sail writes a web shop's tables, Trino and DuckDB read and write them through the same Polaris catalog, and the answers are compared exactly"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # The daily files of the shop; its version is the tag in [tool.uv.sources].
+    "clickstream-gen",
+    "duckdb==2.0.0",
+    # Results on the client: from Arrow (Spark Connect, DuckDB) or rows (Trino).
+    "polars==2.2.0",
+    "pyarrow==26.0.1",
+    "pyspark-client==4.3.0",
+    # Trino's Python client (DB-API over HTTP). 0.327 is the line harlequin-trino supports.
+    "trino==0.327.0",
+]
+
+[project.scripts]
+trino-on-iceberg = "trino_on_iceberg.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+clickstream-gen = { git = "https://github.com/jjabuk/clickstream-gen", tag = "v0.1.0" }
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.5",
+]
+notebooks = [
+    "marimo==0.26.1",
+]
+# A SQL editor in the terminal, on Trino or DuckDB (`make sql`).
+sql = [
+    "harlequin==2.18.0",
+    "harlequin-trino==0.1.6",
+]
+
+[tool.uv]
+default-groups = ["dev", "notebooks", "sql"]
+# pyspark-client needs pandas itself (this code does not use it) and warns about pandas 3.
+constraint-dependencies = ["pandas>=2.3,<3"]
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimo shows the last expression of a cell.
+"notebooks/*" = ["B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs the running stack (make up)"]
+addopts = "-m 'not integration'"
