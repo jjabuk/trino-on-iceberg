@@ -8,6 +8,10 @@ for row and type for type: the data is the same on all three, and the SQL on top
 is not quite. The files come from
 [clickstream-gen](https://github.com/jjabuk/clickstream-gen).
 
+Read the notebooks without running anything, run and exported to HTML by `make export`:
+[one Iceberg table, three engines](https://jjabuk.github.io/trino-on-iceberg/01_one_table_three_engines.html),
+[the same question, three answers](https://jjabuk.github.io/trino-on-iceberg/02_same_question_three_answers.html).
+
 ```bash
 make up            # Garage, Polaris, Sail and Trino in Docker; the bucket and the catalog
 make data          # 2026-01-25..2026-02-07 as daily JSONL files, into data/
@@ -108,5 +112,6 @@ src/trino_on_iceberg/  load (Sail writes the shop's tables), engines (a client p
                        results as polars or as rows and types), compare (the same question on
                        three engines), CLI
 notebooks/             marimo notebooks, plain .py files; solutions/ answers the exercises
+docs/                  the notebooks run and exported to HTML (make export), served by GitHub Pages
 tests/                 the comparison; tests/integration writes and reads on the running stack
 ```

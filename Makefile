@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down reset data load sql nb notebooks test test-integration lint format check clean
+.PHONY: help setup up down reset data load sql nb notebooks export test test-integration lint format check clean
 
 -include .env
 export
@@ -47,6 +47,20 @@ notebooks: ## Run every notebook and solution as a script: each assert must hold
 	@for nb in notebooks/*.py notebooks/solutions/*.py; do \
 		echo "== $$nb"; uv run python $$nb > /dev/null || exit 1; \
 	done
+
+export: ## Run the notebooks and write them as HTML into docs/, for GitHub Pages (needs make up, make data and make load)
+	mkdir -p docs && touch docs/.nojekyll
+	for nb in notebooks/[0-9]*.py; do \
+	  uv run marimo export html "$$nb" -o "docs/$$(basename "$$nb" .py).html" -f || exit 1; \
+	done
+	{ echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>$(notdir $(CURDIR)) notebooks</title></head><body>'; \
+	  echo '<h1>$(notdir $(CURDIR))</h1><p>The notebooks, run and exported. Source: <a href="https://github.com/jjabuk/$(notdir $(CURDIR))">github.com/jjabuk/$(notdir $(CURDIR))</a></p><ul>'; \
+	  for nb in notebooks/[0-9]*.py; do \
+	    name=$$(basename "$$nb" .py); \
+	    title=$$(grep -m1 -E '^ *# ' "$$nb" | sed -E 's/^ *# //'); \
+	    echo "<li><a href=\"$$name.html\">$$title</a></li>"; \
+	  done; \
+	  echo '</ul></body></html>'; } > docs/index.html
 
 test: ## Unit tests (no stack needed)
 	uv run pytest -q
